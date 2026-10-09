@@ -87,6 +87,12 @@ None of it has been run on an ARB yet.
       `peek()` always returns 0 and the header has no include guard. Fix it upstream in the
       MIPS repo first.
 
+## Hardware redesign
+
+- [ ] The CPLD (XC2C64A) is obsolete. Plan to replace it and move to an STM32H743, see
+      [docs/STM32_Migration.md](docs/STM32_Migration.md). First answer the open questions in
+      [docs/CPLD.md](docs/CPLD.md), which need the ARB board schematic.
+
 ## Done
 
 ### 2.27 (PlatformIO port)

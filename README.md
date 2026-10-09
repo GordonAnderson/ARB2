@@ -107,6 +107,8 @@ calls `mydigitalPinToBitMask`, `mydigitalPinToPort` and `mypinMode` in
 | `include/ARB2.h` | Declarations shared between the source files |
 | `include/ARB.h` | TWI command codes and `ARB_PARMS`, the saved parameter block |
 | `include/Hardware.h` | Pin assignments, DAC channels, and DMA helpers |
+| `docs/CPLD.md` | What the XC2C64A CPLD does and how the firmware depends on it |
+| `docs/STM32_Migration.md` | Proposal for moving to an STM32H743 and removing the obsolete CPLD |
 
 ## Settings storage
 
