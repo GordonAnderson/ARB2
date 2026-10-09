@@ -25,10 +25,31 @@ SAM3X's, and it wouldn't share a part with MIPS.
 | 96 KB of RAM, 78 % used. The ARB buffer holds 8,000 samples. | 1 MB of RAM. The 512 KB AXI SRAM holds about 60,000 samples. |
 | Firmware updates go through `ARBPGM` to bank 1, then `MOVEIT` boots a separate mover program that copies the image into bank 0. | Write the new image to the other flash bank and swap banks. No mover program needed. |
 
-What does **not** necessarily improve is the maximum Twave frequency. The 8-bit DACs and
-the HV amplifiers on the ARB AMP may set that limit. Measure the amp slew rate at the
-highest frequency in use before counting on more. Moving to 10- or 12-bit DACs would
-improve waveform quality more than the processor change.
+### Maximum frequency
+
+Three limits apply in series, and the STM32 only removes the first one.
+
+1. **Processor, bus and CPLD.** The firmware caps the DAC sample rate at `MAXARBRATE` =
+   2.56 MS/s, which is an 80 kHz Twave at 32 points per period. That is close to the SAM3X
+   ceiling: each sample is 4 bus writes of about 48 ns, plus DMA overhead and the `NWAIT`
+   / `LDAC` handshake, for an estimated 3–4 MS/s at most. On the H743 the bus runs at about
+   220 MHz and a timer paces the DMA directly, so the bus is no longer the limit. As a rough
+   estimate, the sample rate could reach 2–4× today's, depending on the DACs.
+2. **DACs.** The minimum write pulse, the `LDAC` pulse and the settling time to 8-bit
+   accuracy set the next ceiling. These come from the DAC datasheet.
+3. **ARB AMP HV amplifiers.** A sine wave needs a slew rate of 2π × f × V<sub>peak</sub>:
+   about 25 V/µs at 80 kHz and 50 V peak, or 50 V/µs at 160 kHz. The amp must also supply
+   I = C × slew rate into the capacitive electrode load, for example 50 mA peak per channel
+   for 1 nF at 50 V/µs.
+
+**Test the amplifier limit on current hardware first:** `SPPP,16` doubles the frequency
+cap to 160 kHz at the same sample rate. Drive a real electrode load at 100–160 kHz and
+check the outputs on a scope. If the amplitude and waveform hold up, a faster processor
+and DACs will raise the frequency. If they don't, the amplifier is the limit and needs
+redesigning whatever processor is used.
+
+Moving to 10- or 12-bit DACs would improve waveform quality more than the processor
+change alone.
 
 ## Removing the CPLD
 
@@ -63,8 +84,9 @@ Expected glue logic: none, or a 74LVC1G157 and possibly a 74LVC1G32.
 
 ## Suggested next steps
 
-1. Get the ARB and ARB AMP schematics and answer the open questions in CPLD.md.
-2. Bench test on a Nucleo-H743: timer-triggered DMA bursts to the FMC driving the current
+1. On current hardware, run the `SPPP,16` test above at 100–160 kHz into a real electrode
+   load to find out whether the HV amplifiers are the frequency limit.
+2. Get the ARB and ARB AMP schematics and answer the open questions in CPLD.md.
+3. Bench test on a Nucleo-H743: timer-triggered DMA bursts to the FMC driving the current
    DACs, with `LDAC` from a timer channel, in both internal and external clock modes.
-3. Measure the analog chain's maximum frequency to set the target sample rate.
 4. Choose the DACs (keep the 8-bit parts, or move to 10/12-bit) and lay out the board.
