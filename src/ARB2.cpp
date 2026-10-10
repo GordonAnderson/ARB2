@@ -215,6 +215,8 @@
 //            buffer and serial long string commands, triangle waveform in reverse direction,
 //            SWFDIR / SWFVEC / SFWDPS / SREVPS take effect immediately, SAVE no longer turns off the
 //            outputs, alternate frequency restore no longer drifts, SREFMUL is applied.
+//          - Phase shift fix: FillDACbuffer() read and stored each sample at the shifted index, so SFWDPS /
+//            SREVPS and the TWI phase shift commands had no effect. It now reads sample k and stores it at k + shift.
 //
 // Implementation notes for programming through the TWI interface, all items are done
 //      1.) Write a mover application that is located at the start of flash bank 1. This app, when called
@@ -457,7 +459,7 @@ void FillDACbuffer(void)
   for (k = 0; k < ARBparms.ppp; k++)
   {
     i = (k + ps) % ARBparms.ppp;
-    for (j = 0; j < CHANS; j++) bufBytes[i * CHANS + Ch2Index(j)] = wf[j][i];
+    for (j = 0; j < CHANS; j++) bufBytes[i * CHANS + Ch2Index(j)] = wf[j][k];
   }
   // Fill the next period with the last value of the previous period for compression
   for (i = ARBparms.ppp; i < ARBparms.ppp * 2; i++)

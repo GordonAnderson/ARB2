@@ -110,6 +110,8 @@ None of it has been run on an ARB yet.
 - `SWFVEC` stored characters with no length check into a 200-byte buffer, while a
   128-point vector needs about 640. The buffer is now sized for `PPP` values and writes are
   bounded.
+- `FillDACbuffer()` read and stored each sample at the shifted index, so the phase shift commands
+  (`SFWDPS`, `SREVPS`, `TWI_SET_FWDPS`, `TWI_SET_REVPS`) had no effect. Not yet tested on hardware.
 - Points per period (`TWI_SET_PPP`, `SPPP`) was unchecked. A value over 128 overran the
   waveform tables, and the tables were not rebuilt for the new value.
 - The triangle waveform only built the table for the current direction, so a later
