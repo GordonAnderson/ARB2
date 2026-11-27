@@ -86,7 +86,7 @@ from GitHub:
 |---|---|
 | `MIPStimer`, `SerialBuffer`, `DueFlashStorage` | `lib/`, copied from [GordonAnderson/MIPS](https://github.com/GordonAnderson/MIPS) `lib/` |
 | `JTAG` (`PlayXSVFJTAGArduino`) | `lib/JTAG`, from [mrjimenez/JTAG](https://github.com/mrjimenez/JTAG) 1.0.18 with a SAM pin layer added (see below) |
-| `Parallel` | [delsauce/ArduinoDueParallel](https://github.com/delsauce/ArduinoDueParallel), fetched through `lib_deps` |
+| `Parallel` | `lib/Parallel`, the GAA-modified [delsauce/ArduinoDueParallel](https://github.com/delsauce/ArduinoDueParallel) with 16 bit bus support. The upstream version forces an 8 bit bus and must not be used |
 | `Wire`, `SPI` | Arduino SAM core |
 
 On rev 4.2 and later boards, the CPLD JTAG pins are wired to processor pins that the Due
