@@ -43,8 +43,8 @@ off XPT should not reduce the usable frequency range. Check this in Test 2.
 (commit bf7ff7f, or `firmware/ARB2-V2.27.bin` from that commit or later). Earlier
 PlatformIO builds forced the SMC to an 8-bit bus, which splits each DAC write into byte
 cycles, so the timing analysis above doesn't apply to them. Run `GVER` and note the
-version. If the glitch was first seen on an older PlatformIO build, check first that it
-still appears on the fixed build.
+version. The glitch has been seen on every build, including the original Arduino IDE
+builds that always used the 16-bit library, so the 8-bit bus problem is not its cause.
 
 - Scope with at least 200 MHz bandwidth. Probe one output channel: the DAC output if you
   can reach it, otherwise the amplified channel output.
